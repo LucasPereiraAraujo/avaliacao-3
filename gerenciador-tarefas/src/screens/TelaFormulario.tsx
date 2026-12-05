@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Button, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { ScrollView, View, Text, TextInput, Button, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Prioridade, Tarefa } from '../types/Tarefa';
 import { RootStackParamList } from '../types/Navegacao';
 import { carregarTarefas, salvarTarefas } from '../services/armazenamento';
+import SeletorFoto from '../components/SelecionadorFoto';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Formulario'>;
 
@@ -15,15 +16,40 @@ export default function TelaFormulario({ navigation, route }: Props) {
   const [titulo, setTitulo] = useState(tarefaEditando?.titulo ?? '');
   const [descricao, setDescricao] = useState(tarefaEditando?.descricao ?? '');
   const [prioridade, setPrioridade] = useState<Prioridade>(tarefaEditando?.prioridade ?? 'media');
+  const [foto, setFoto] = useState<string | undefined>(tarefaEditando?.foto);
   const [erro, setErro] = useState('');
 
   async function salvar() {
     if (titulo.trim() === '') {
-      setErro('O não pode estar vazio, é um campo obrigatorio.');
+      setErro('O não pode estar vazio.');
       return;
     }
 
-    async function alternarConcluida() {
+    const lista = await carregarTarefas();
+
+    if (tarefaEditando) {
+      const atualizada = lista.map((t) =>
+        t.id === tarefaEditando.id ? { ...t, titulo: titulo.trim(), descricao, prioridade, foto } : t
+      );
+      await salvarTarefas(atualizada);
+    } else {
+      const nova: Tarefa = {
+        id: Date.now().toString(),
+        titulo: titulo.trim(),
+        descricao,
+        prioridade,
+        foto,
+        concluida: false,
+      };
+      lista.push(nova);
+      await salvarTarefas(lista);
+    }
+
+    Alert.alert('Sucesso', 'Tarefa salva!');
+    navigation.goBack();
+  }
+
+  async function alternarConcluida() {
     if (!tarefaEditando) return;
     const lista = await carregarTarefas();
     const atualizada = lista.map((t) =>
@@ -36,57 +62,20 @@ export default function TelaFormulario({ navigation, route }: Props) {
   async function excluir() {
     if (!tarefaEditando) return;
     const lista = await carregarTarefas();
-    const restante =  lista.filter ((t) => t.id !== tarefaEditando.id); 
+    const restante = lista.filter((t) => t.id !== tarefaEditando.id);
     await salvarTarefas(restante);
     navigation.goBack();
   }
 
   function confirmarExclusao() {
-    Alert.alert('Excluir tarefa', 'Tem certeza? Essa ação não pode ser desfeita.', [
+    Alert.alert('Excluir tarefa', 'Tem certeza? Essa ação tera consequências.', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Excluir', style: 'destructive', onPress: excluir },
     ]);
   }
 
-    {tarefaEditando && (
-        <View style={{ marginTop: 12, gap: 12 }}>
-          <Button
-            title={tarefaEditando.concluida ? 'Reabrir tarefa' : 'Marcar como concluída'}
-            color="#2a9d5c"
-            onPress={alternarConcluida}
-          />
-          <Button title="Excluir" color="#d33" onPress={confirmarExclusao} />
-        </View>
-      )}
-
-
-    const lista = await carregarTarefas();
-
-    if (tarefaEditando) {
-      const atualizada = lista.map((t) =>
-        t.id === tarefaEditando.id ? { ...t, titulo: titulo.trim(), descricao, prioridade } : t
-      );
-      await salvarTarefas(atualizada);
-    } else {
-        const nova: Tarefa = {
-          id: Date.now().toString(),
-          titulo: titulo.trim(),
-          descricao,
-          prioridade,
-          concluida: false,
-        };
-        lista.push(nova);
-        await salvarTarefas(lista);
-    }
-
-    Alert.alert('Sucesso', 'Tarefa salva!');
-    navigation.goBack();
-  }
-
-  
-
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
       <Text style={styles.label}>Título *</Text>
       <TextInput
         style={[styles.input, erro !== '' && styles.inputErro]}
@@ -117,11 +106,26 @@ export default function TelaFormulario({ navigation, route }: Props) {
         ))}
       </View>
 
+      <Text style={styles.label}>Foto</Text>
+      <SeletorFoto foto={foto} onChange={setFoto} />
+
       <View style={{ marginTop: 24 }}>
         <Button title="Salvar" onPress={salvar} />
       </View>
-    </View>
-)}
+
+      {tarefaEditando && (
+        <View style={{ marginTop: 12, gap: 12 }}>
+          <Button
+            title={tarefaEditando.concluida ? 'Reabrir tarefa' : 'Marcar como concluída'}
+            color="#2a9d5c"
+            onPress={alternarConcluida}
+          />
+          <Button title="Excluir" color="#d33" onPress={confirmarExclusao} />
+        </View>
+      )}
+    </ScrollView>
+  );
+}
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#fff' },

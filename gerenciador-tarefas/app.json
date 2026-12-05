@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "gerenciador-tarefas",
+    "name": "OrganizaVida",
     "slug": "gerenciador-tarefas",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,6 +20,15 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Se quiser usar fotos a gente vai precisar de permissão pra isso viu, tudo guardado localmente !!.",
+          "cameraPermission": "O OrganizaVida tirar a fotos a gente tambem precisa de permissão."
+        }
+      ]
+    ]
   }
 }
