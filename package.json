@@ -1,9 +1,0 @@
-{
-  "name": "avaliacao 3",
-  "lockfileVersion": 3,
-  "requires": true,
-  "packages": {},
-  "dependencies": {
-    "expo": "^58.1.1"
-  }
-}
