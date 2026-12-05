@@ -1,0 +1,10 @@
+# Dependências
+node_modules/
+
+# Pastas geradas pelo Expo e builds
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+
