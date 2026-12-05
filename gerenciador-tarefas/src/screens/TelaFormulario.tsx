@@ -4,7 +4,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Prioridade, Tarefa } from '../types/Tarefa';
 import { RootStackParamList } from '../types/Navegacao';
 import { carregarTarefas, salvarTarefas } from '../services/armazenamento';
-import SeletorFoto from '../components/SelecionadorFoto';
+import SelecionadorFoto from '../components/SelecionadorFoto';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Formulario'>;
 
@@ -107,7 +107,7 @@ export default function TelaFormulario({ navigation, route }: Props) {
       </View>
 
       <Text style={styles.label}>Foto</Text>
-      <SeletorFoto foto={foto} onChange={setFoto} />
+      <SelecionadorFoto foto={foto} onChange={setFoto} />
 
       <View style={{ marginTop: 24 }}>
         <Button title="Salvar" onPress={salvar} />

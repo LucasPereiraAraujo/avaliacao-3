@@ -6,12 +6,12 @@ interface Props {
   onChange: (uri: string | undefined) => void;
 }
 
-export default function SeletorFoto({ foto, onChange }: Props) {
+export default function SelecionadorFoto({ foto, onChange }: Props) {
   function avisarPermissao(podePerguntarDeNovo: boolean) {
     if (podePerguntarDeNovo) {
-      Alert.alert('Permissão negada...', 'Sem a permissão não da pra acessar sua galeria pai, ngm quer ver nada ok.');
+      Alert.alert('Permissão negada...', 'Sem a permissão não da pr anexar a foto, mas você pode tentar novamente ok.',);
     } else {
-      Alert.alert('Permissão negada', 'Ative a camera ai, nao vamos vender sua foto.', [
+      Alert.alert('Permissão negada', 'Ok, permissão negada duas vezes... abre sua configuração e permita por lá agora', [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Abrir configurações', onPress: () => Linking.openSettings() },
       ]);
@@ -30,7 +30,7 @@ export default function SeletorFoto({ foto, onChange }: Props) {
         onChange(resultado.assets[0].uri);
       }
     } catch (e) {
-      Alert.alert('Câmera indisponível', 'Sua camera pode estar bichada... da uma confere ai');
+      Alert.alert('Câmera indisponível', 'Ops... nao conseguimos abrir sua camera, da uma olhadinha se nao tem nada aberto, ou coisa assim');
     }
   }
 
@@ -46,7 +46,7 @@ export default function SeletorFoto({ foto, onChange }: Props) {
         onChange(resultado.assets[0].uri);
       }
     } catch (e) {
-      Alert.alert('Galeria indisponível', 'Sua galeria pode estar bichada... da uma confere ai');
+      Alert.alert('Galeria indisponível', 'Vixi... nao deu pra acessar sua galeria... verifica rapidinho');
     }
   }
 
