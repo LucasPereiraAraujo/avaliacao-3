@@ -21,7 +21,7 @@ export default function TelaFormulario({ navigation, route }: Props) {
 
   async function salvar() {
     if (titulo.trim() === '') {
-      setErro('O não pode estar vazio.');
+      setErro('O texto não pode estar vazio.');
       return;
     }
 
