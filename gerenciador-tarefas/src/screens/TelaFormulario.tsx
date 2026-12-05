@@ -48,6 +48,17 @@ export default function TelaFormulario({ navigation, route }: Props) {
     ]);
   }
 
+    {tarefaEditando && (
+        <View style={{ marginTop: 12, gap: 12 }}>
+          <Button
+            title={tarefaEditando.concluida ? 'Reabrir tarefa' : 'Marcar como concluída'}
+            color="#2a9d5c"
+            onPress={alternarConcluida}
+          />
+          <Button title="Excluir" color="#d33" onPress={confirmarExclusao} />
+        </View>
+      )}
+
 
     const lista = await carregarTarefas();
 
@@ -71,6 +82,8 @@ export default function TelaFormulario({ navigation, route }: Props) {
     Alert.alert('Sucesso', 'Tarefa salva!');
     navigation.goBack();
   }
+
+  
 
   return (
     <View style={styles.container}>
@@ -108,8 +121,7 @@ export default function TelaFormulario({ navigation, route }: Props) {
         <Button title="Salvar" onPress={salvar} />
       </View>
     </View>
-  );
-}
+)}
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#fff' },
