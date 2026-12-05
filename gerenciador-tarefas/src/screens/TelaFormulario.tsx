@@ -23,6 +23,31 @@ export default function TelaFormulario({ navigation, route }: Props) {
       return;
     }
 
+    async function alternarConcluida() {
+    if (!tarefaEditando) return;
+    const lista = await carregarTarefas();
+    const atualizada = lista.map((t) =>
+      t.id === tarefaEditando.id ? { ...t, concluida: !t.concluida } : t
+    );
+    await salvarTarefas(atualizada);
+    navigation.goBack();
+  }
+
+  async function excluir() {
+    if (!tarefaEditando) return;
+    const lista = await carregarTarefas();
+    const restante =  lista.filter ((t) => t.id !== tarefaEditando.id); 
+    await salvarTarefas(restante);
+    navigation.goBack();
+  }
+
+  function confirmarExclusao() {
+    Alert.alert('Excluir tarefa', 'Tem certeza? Essa ação não pode ser desfeita.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Excluir', style: 'destructive', onPress: excluir },
+    ]);
+  }
+
 
     const lista = await carregarTarefas();
 
