@@ -1,38 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View, Text, FlatList, Button, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Tarefa } from '../types/Tarefa';
-import { carregarTarefas, salvarTarefas } from '../services/armazenamento';
+import { RootStackParamList } from '../types/Navegacao';
+import { carregarTarefas } from '../services/armazenamento';
 import TarefaItem from '../components/TarefaItem';
 
-export default function TelaLista() {
+type Props = NativeStackScreenProps<RootStackParamList, 'Lista'>;
+
+export default function TelaLista({ navigation }: Props) {
   const [tarefas, setTarefas] = useState<Tarefa[]>([]);
 
-  useEffect(() => {
-    carregarTarefas().then(setTarefas);
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      carregarTarefas().then(setTarefas);
+    }, [])
+  );
 
-
-  async function adicionarTeste() {
-    const nova: Tarefa = {
-      id: Date.now().toString(),
-      titulo: 'tarefa teste ' + (tarefas.length + 1),
-      descricao: '',
-      prioridade: 'media',
-      concluida: false,
-    };
-    const lista = [...tarefas, nova];
-    setTarefas(lista);
-    await salvarTarefas(lista);
-  }
-
-  return (
+    return (
     <View style={styles.container}>
-      <Button title="Adicionar teste" onPress={adicionarTeste} />
+      <Button title="Nova tarefa" onPress={() => navigation.navigate('Formulario')} />
       <FlatList
         data={tarefas}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) =>
-         <TarefaItem tarefa={item} onPress={() => {}} />   
+          <TarefaItem tarefa={item} onPress={() => navigation.navigate('Formulario', { tarefa: item })} />
         }
         ListEmptyComponent={<Text style={styles.vazio}>Nenhuma tarefa cadastrada.</Text>}
       />

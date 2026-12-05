@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { View, Text, TextInput, Button, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Prioridade, Tarefa } from '../types/Tarefa';
+import { RootStackParamList } from '../types/Navegacao';
+import { carregarTarefas, salvarTarefas } from '../services/armazenamento';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'Formulario'>;
+
+const PRIORIDADES: Prioridade[] = ['baixa', 'media', 'alta'];
+
+export default function TelaFormulario({ navigation, route }: Props) {
+  const tarefaEditando = route.params?.tarefa;
+
+  const [titulo, setTitulo] = useState(tarefaEditando?.titulo ?? '');
+  const [descricao, setDescricao] = useState(tarefaEditando?.descricao ?? '');
+  const [prioridade, setPrioridade] = useState<Prioridade>(tarefaEditando?.prioridade ?? 'media');
+  const [erro, setErro] = useState('');
+
+  async function salvar() {
+    if (titulo.trim() === '') {
+      setErro('O não pode estar vazio, é um campo obrigatorio.');
+      return;
+    }
+
+
+    const lista = await carregarTarefas();
+
+    if (tarefaEditando) {
+      const atualizada = lista.map((t) =>
+        t.id === tarefaEditando.id ? { ...t, titulo: titulo.trim(), descricao, prioridade } : t
+      );
+      await salvarTarefas(atualizada);
+    } else {
+        const nova: Tarefa = {
+          id: Date.now().toString(),
+          titulo: titulo.trim(),
+          descricao,
+          prioridade,
+          concluida: false,
+        };
+        lista.push(nova);
+        await salvarTarefas(lista);
+    }
+
+    Alert.alert('Sucesso', 'Tarefa salva!');
+    navigation.goBack();
+  }
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.label}>Título *</Text>
+      <TextInput
+        style={[styles.input, erro !== '' && styles.inputErro]}
+        value={titulo}
+        onChangeText={(t) => { setTitulo(t); setErro(''); }}
+        placeholder="Ex: estudar para a prova"
+      />
+      {erro !== '' && <Text style={styles.erro}>{erro}</Text>}
+
+      <Text style={styles.label}>Descrição</Text>
+      <TextInput
+        style={[styles.input, { height: 80 }]}
+        value={descricao}
+        onChangeText={setDescricao}
+        multiline
+      />
+
+      <Text style={styles.label}>Prioridade</Text>
+      <View style={styles.linha}>
+        {PRIORIDADES.map((p) => (
+          <TouchableOpacity
+            key={p}
+            style={[styles.opcao, prioridade === p && styles.opcaoAtiva]}
+            onPress={() => setPrioridade(p)}
+          >
+            <Text style={prioridade === p ? styles.textoAtivo : undefined}>{p}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <View style={{ marginTop: 24 }}>
+        <Button title="Salvar" onPress={salvar} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  label: { marginTop: 12, marginBottom: 4, fontWeight: 'bold' },
+  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 6, padding: 10 },
+  inputErro: { borderColor: '#d33' },
+  erro: { color: '#d33', marginTop: 4 },
+  linha: { flexDirection: 'row', gap: 8 },
+  opcao: { paddingVertical: 8, paddingHorizontal: 16, borderWidth: 1, borderColor: '#ccc', borderRadius: 20 },
+  opcaoAtiva: { backgroundColor: '#2e7dd7', borderColor: '#2e7dd7' },
+  textoAtivo: { color: '#fff' },
+});
