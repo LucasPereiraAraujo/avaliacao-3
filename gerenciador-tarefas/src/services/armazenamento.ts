@@ -5,12 +5,12 @@ const CHAVE = '@gerenciador:tarefas';
 
 export async function carregarTarefas(): Promise<Tarefa[]> {
   try {
-    const texto = AsyncStorage.getItem(CHAVE);
+    const texto = await AsyncStorage.getItem(CHAVE);
     if (texto === null) {
       console.log('Não há tarefas salvas');
       return [];
     }
-    return JSON.parse(CHAVE); 
+    return JSON.parse(texto); 
   } catch (erro) {
     console.error('erro ao carregar tarefas', erro);
     return [];

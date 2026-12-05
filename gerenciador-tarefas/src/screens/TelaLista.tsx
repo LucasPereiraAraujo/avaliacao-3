@@ -32,7 +32,7 @@ export default function TelaLista() {
         data={tarefas}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) =>
-         TarefaItem({ tarefa: item, onPress: () => {} })
+         <TarefaItem tarefa={item} onPress={() => {}} />   
         }
         ListEmptyComponent={<Text style={styles.vazio}>Nenhuma tarefa cadastrada.</Text>}
       />
